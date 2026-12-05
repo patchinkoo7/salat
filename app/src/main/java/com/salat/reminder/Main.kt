@@ -109,21 +109,40 @@ object Salat {
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        Salat.notifyNow(ctx, intent.getStringExtra("name") ?: "")
-        Salat.schedule(ctx)
+        try {
+            Salat.notifyNow(ctx, intent.getStringExtra("name") ?: "")
+            Salat.schedule(ctx)
+        } catch (e: Throwable) {
+            e.printStackTrace()
+        }
     }
 }
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        Salat.schedule(ctx)
+        try {
+            Salat.schedule(ctx)
+        } catch (e: Throwable) {
+            e.printStackTrace()
+        }
     }
 }
 
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        try {
+            buildScreen()
+        } catch (e: Throwable) {
+            val tv = TextView(this)
+            tv.text = "ERROR:\n" + android.util.Log.getStackTraceString(e)
+            tv.textSize = 12f
+            tv.setPadding(32, 96, 32, 32)
+            setContentView(tv)
+        }
+    }
 
+    private fun buildScreen() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
